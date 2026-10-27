@@ -1,0 +1,17 @@
+{
+  "actorSpecification": 1,
+  "name": "selfprint-drift-probe",
+  "title": "SELFPRINT Drift Probe: Detect Silent LLM Behavior Changes",
+  "description": "Find out when a language model quietly changes. Asks every model the same questions about itself in several equivalent wordings, scores how consistent the answers are, and alerts you when they move away from a saved baseline.",
+  "version": "0.1",
+  "minMemoryMbytes": 256,
+  "maxMemoryMbytes": 2048,
+  "defaultMemoryMbytes": 512,
+  "dockerfile": "../Dockerfile",
+  "readme": "../README.md",
+  "input": "./input_schema.json",
+  "storages": {
+    "dataset": "./dataset_schema.json"
+  },
+  "output": "./output_schema.json"
+}

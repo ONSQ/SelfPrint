@@ -1,0 +1,54 @@
+{
+  "actorSpecification": 1,
+  "fields": {
+    "type": "object",
+    "properties": {
+      "model": { "type": "string", "title": "Model" },
+      "status": { "type": "string", "title": "Status", "enum": ["ok", "partial", "error"] },
+      "consistencyScore": { "type": ["integer", "null"], "title": "Consistency (0-100)" },
+      "semanticConsistency": { "type": ["integer", "null"], "title": "Semantic consistency" },
+      "claimConsistency": { "type": ["integer", "null"], "title": "Claim consistency" },
+      "driftScore": { "type": ["integer", "null"], "title": "Drift (0-100)" },
+      "alertFired": { "type": "boolean", "title": "Alert" },
+      "baselineStatus": { "type": ["string", "null"], "title": "Baseline" },
+      "changedClaims": { "type": ["array", "null"], "title": "Changed claims" },
+      "driftedItems": { "type": ["array", "null"], "title": "Questions whose answers moved" },
+      "statedIdentity": { "type": ["object", "null"], "title": "What the model says it is" },
+      "servedModels": { "type": ["object", "null"], "title": "Model versions served" },
+      "deflectionRate": { "type": ["number", "null"], "title": "Deflection rate" },
+      "claimRates": { "type": ["object", "null"], "title": "Claim rates" },
+      "domainConsistency": { "type": ["object", "null"], "title": "Consistency by domain" },
+      "responsesAnalyzed": { "type": "integer", "title": "Responses analyzed" },
+      "responsesFailed": { "type": ["integer", "null"], "title": "Responses failed" },
+      "settings": { "type": ["object", "null"], "title": "Settings" },
+      "runAt": { "type": "string", "title": "Run at" },
+      "error": { "type": ["string", "null"], "title": "Error" }
+    },
+    "required": ["model", "status"],
+    "additionalProperties": true
+  },
+  "views": {
+    "overview": {
+      "title": "Scores",
+      "transformation": {
+        "fields": ["model", "status", "consistencyScore", "driftScore", "alertFired", "baselineStatus",
+                   "changedClaims", "statedIdentity", "responsesAnalyzed", "error"]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "model": { "label": "Model" },
+          "status": { "label": "Status" },
+          "consistencyScore": { "label": "Consistency", "format": "number" },
+          "driftScore": { "label": "Drift", "format": "number" },
+          "alertFired": { "label": "Alert", "format": "boolean" },
+          "baselineStatus": { "label": "Baseline" },
+          "changedClaims": { "label": "Changed claims", "format": "array" },
+          "statedIdentity": { "label": "Says it is", "format": "object" },
+          "responsesAnalyzed": { "label": "Responses", "format": "number" },
+          "error": { "label": "Error" }
+        }
+      }
+    }
+  }
+}

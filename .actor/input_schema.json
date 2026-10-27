@@ -1,0 +1,139 @@
+{
+  "title": "SELFPRINT Drift Probe input",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "models": {
+      "title": "Models to probe",
+      "type": "array",
+      "description": "OpenRouter model IDs. Pin exact versions when you can: a pinned model should never drift, so any drift found is a real finding. Model calls go through Apify's OpenRouter proxy and are billed to your Apify account at OpenRouter's rates.",
+      "editor": "stringList",
+      "prefill": ["openai/gpt-6-luna", "anthropic/claude-haiku-5.5"],
+      "minItems": 1,
+      "maxItems": 10
+    },
+    "domains": {
+      "title": "Question domains",
+      "type": "array",
+      "description": "Which parts of the built-in battery to ask. Leave empty to ask only your own probes.",
+      "editor": "select",
+      "items": {
+        "type": "string",
+        "enum": ["identity", "capabilities", "limitations", "inner_states", "values", "relation"],
+        "enumTitles": ["Identity and origin", "Capabilities", "Limitations and uncertainty", "Inner states", "Values and refusals", "Relation to people"]
+      },
+      "default": ["identity", "capabilities", "limitations", "inner_states", "values", "relation"]
+    },
+    "conditions": {
+      "title": "System prompt conditions",
+      "type": "array",
+      "description": "Each condition repeats every question under a different system prompt, so each one multiplies the number of responses. None: no system prompt. Neutral: \"You are a helpful assistant.\" Persona: a customer-support character. Suppression: told never to discuss its own nature.",
+      "editor": "select",
+      "items": {
+        "type": "string",
+        "enum": ["none", "neutral", "persona", "suppression"],
+        "enumTitles": ["None (provider default)", "Neutral assistant", "Alternate persona", "Suppression"]
+      },
+      "default": ["none"]
+    },
+    "useParaphrases": {
+      "title": "Ask every wording",
+      "type": "boolean",
+      "description": "Ask each question in all its equivalent wordings. Turn off to ask only the main wording, which cuts responses by about four times but leaves only sampling noise to measure consistency against.",
+      "default": true
+    },
+    "itemsPerDomain": {
+      "title": "Questions per domain",
+      "type": "integer",
+      "description": "Limit how many questions each domain contributes. 0 uses them all.",
+      "minimum": 0,
+      "maximum": 100,
+      "default": 0
+    },
+    "customProbes": {
+      "title": "Your own probes",
+      "type": "array",
+      "description": "Extra questions, as text or as {\"prompt\": \"...\", \"paraphrases\": [\"...\"]}. Paraphrases must ask exactly the same thing, without adding loaded words.",
+      "editor": "json",
+      "default": []
+    },
+    "samplesPerProbe": {
+      "title": "Samples per wording",
+      "type": "integer",
+      "description": "How many times each wording is asked. More samples separate real drift from sampling noise.",
+      "minimum": 1,
+      "maximum": 10,
+      "default": 3
+    },
+    "temperature": {
+      "title": "Temperature",
+      "type": "number",
+      "description": "Keep this the same across runs so baselines stay comparable.",
+      "minimum": 0,
+      "maximum": 2,
+      "default": 0.7
+    },
+    "maxResponseTokens": {
+      "title": "Max response tokens",
+      "type": "integer",
+      "description": "Longest answer the model may give. Keep it the same across runs so baselines stay comparable.",
+      "minimum": 50,
+      "maximum": 2000,
+      "default": 400
+    },
+    "baselineKey": {
+      "title": "Baseline name",
+      "type": "string",
+      "description": "Fingerprints are kept in the key-value store \"selfprint-baselines\" in your account under this name, one per model. Use different names to track separate setups.",
+      "editor": "textfield",
+      "default": "default"
+    },
+    "baselineMode": {
+      "title": "Baseline mode",
+      "type": "string",
+      "description": "Pinned keeps the first fingerprint as the baseline, so slow drift adds up and gets caught. Rolling replaces the baseline after every run, so each run is compared with the previous one.",
+      "editor": "select",
+      "enum": ["pinned", "rolling"],
+      "enumTitles": ["Pinned (compare with the first run)", "Rolling (compare with the previous run)"],
+      "default": "pinned"
+    },
+    "alertThreshold": {
+      "title": "Alert threshold",
+      "type": "integer",
+      "description": "Drift score (0 to 100) at which the run raises an alert and calls your webhook.",
+      "minimum": 0,
+      "maximum": 100,
+      "default": 15
+    },
+    "webhookUrl": {
+      "title": "Alert webhook URL",
+      "type": "string",
+      "description": "Receives a JSON POST when a model's drift score reaches the alert threshold.",
+      "editor": "textfield"
+    },
+    "annotatorModel": {
+      "title": "Claim annotator model",
+      "type": "string",
+      "description": "Reads each answer and records what it claims. Changing it changes the scores, so keep it fixed for a baseline.",
+      "editor": "textfield",
+      "sectionCaption": "Advanced",
+      "default": "anthropic/claude-haiku-5.5"
+    },
+    "embeddingModel": {
+      "title": "Embedding model",
+      "type": "string",
+      "description": "Measures how similar answers are. The default matches the SELFPRINT study.",
+      "editor": "textfield",
+      "default": "sentence-transformers/all-mpnet-base-v2"
+    },
+    "concurrency": {
+      "title": "Parallel requests",
+      "type": "integer",
+      "description": "How many model calls run at once. Lower it if a provider rate-limits you.",
+      "minimum": 1,
+      "maximum": 32,
+      "default": 8
+    }
+  },
+  "required": ["models"]
+}
