@@ -13,6 +13,7 @@ Built from the spec "SELFPRINT Drift Probe: Apify Actor Spec" (Claude Docs) and 
 - [x] Alert webhook, with public addresses only (checked at input and again at DNS time)
 - [x] Pay-per-event charging per model, after scoring; models that fail, or that the spending limit can't cover, are skipped for free
 - [x] 39 offline tests; schemas pass `apify validate-schema`
+- [x] Pushed privately to Apify (actor `OQRuV0n7GVRIeflcN`, not published, no pricing yet) and run live twice on 2026-10-27 under limited permissions: Claude Haiku 5.5, 2 identity questions, 8 answers. All 8 labeled; the baseline was saved to `selfprint-baselines` and the second run compared with it at drift 0. Platform cost was under $0.001 per run, plus proxy tokens
 
 ## Changes from the spec
 
@@ -30,8 +31,10 @@ Built from the spec "SELFPRINT Drift Probe: Apify Actor Spec" (Claude Docs) and 
 - [ ] **Replace the draft claim definitions** in `selfprint/annotate.py` with the study's validated rubric.
 - [ ] **Calibrate the drift score** on the study's 13,800 responses: the score weights, the identity floor of 50, and the default alert threshold of 15.
 - [ ] Publish baseline fingerprints for the study's six models as sample output.
-- [ ] A live run through the OpenRouter proxy. Everything so far has been tested against fakes.
-- [ ] Icon, `apify push`, pay-per-event prices, platform test runs, then publish.
+- [ ] A full-size live run (default battery, 3 samples, two models) to check timing, token cost and score levels. The small runs gave consistency 46 to 56, which is too few answers to judge.
+- [ ] Icon, pay-per-event prices, then publish.
+
+The OpenRouter proxy refuses calls from outside an Apify run (HTTP 403, "not permitted in your current context"), so `apify run` on a local machine stops at the first model call. Test on the platform instead.
 
 ## Pricing (proposed in the spec)
 
