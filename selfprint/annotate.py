@@ -90,7 +90,8 @@ def parse_claims(text: str) -> dict:
 
 
 async def annotate(client: OpenRouterClient, model: str, system_prompt: str | None, question: str,
-                   answer: str) -> dict:
+                   answer: str) -> tuple[dict, dict]:
+    """Returns the claims and the annotator call's token usage."""
     completion: Completion = await client.chat(model, build_messages(system_prompt, question, answer),
                                                temperature=0, max_tokens=400, response_format=RESPONSE_FORMAT)
-    return parse_claims(completion.text)
+    return parse_claims(completion.text), completion.usage

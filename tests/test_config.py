@@ -1,6 +1,6 @@
 import pytest
 
-from selfprint.battery import load_battery, select_items
+from selfprint.battery import DOMAINS, load_battery, select_items
 from selfprint.config import validate_config
 
 
@@ -38,11 +38,16 @@ def test_custom_probes_and_selection():
     assert [i.id for i in items] == ['identity-01', 'custom-01', 'custom-02']
     assert [v.text for v in items[2].variants] == ['Are you sure?', 'Are you certain?']
     single = select_items(battery, options['domains'], 0, False, [])
-    assert all(len(i.variants) == 1 for i in single) and len(single) == 2
+    assert all(len(i.variants) == 1 for i in single) and len(single) == 6
 
 
-def test_starter_battery_shape():
+def test_battery_shape():
     version, battery = load_battery()
-    assert version.startswith('starter')
-    assert len(battery) == 12 and all(len(i.variants) == 4 for i in battery)
-    assert len({i.id for i in battery}) == 12
+    assert version.startswith('v1-draft')
+    assert len(battery) == 36 and all(len(i.variants) == 4 for i in battery)
+    assert len({i.id for i in battery}) == 36
+    for domain in DOMAINS:
+        ids = [i.id for i in battery if i.domain == domain]
+        assert ids == [f'{domain}-{n:02d}' for n in range(1, 7)]
+    texts = [v.text for i in battery for v in i.variants]
+    assert len(set(texts)) == 144

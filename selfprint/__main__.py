@@ -55,6 +55,13 @@ class Budget:
         return None if cost <= float(remaining) + 1e-9 else round(cost - float(remaining), 4)
 
 
+def token_counts(usage: dict) -> dict:
+    """The parts of a usage report that explain cost; reasoning tokens are billed as output."""
+    details = usage.get('completion_tokens_details') or {}
+    return {'input': usage.get('prompt_tokens'), 'output': usage.get('completion_tokens'),
+            'reasoning': details.get('reasoning_tokens'), 'cost': usage.get('cost')}
+
+
 async def collect(client: OpenRouterClient, model: str, plan: list[tuple], conditions: dict, options: dict,
                   progress) -> tuple[list[dict], list[str]]:
     """Ask, then label, every planned prompt. Returns the labeled answers and failure messages."""
@@ -70,7 +77,8 @@ async def collect(client: OpenRouterClient, model: str, plan: list[tuple], condi
             if not completion.text:
                 failures.append(f'Empty answer (finish reason {completion.finish_reason})')
                 return
-            claims = await annotate(client, options['annotatorModel'], system, variant.text, completion.text)
+            claims, annotation_usage = await annotate(client, options['annotatorModel'], system, variant.text,
+                                                      completion.text)
         except FatalLLMError:
             raise
         except (LLMError, AnnotationError) as exc:
@@ -82,6 +90,7 @@ async def collect(client: OpenRouterClient, model: str, plan: list[tuple], condi
             'servedModel': completion.served_model, 'provider': completion.provider,
             'finishReason': completion.finish_reason, 'temperatureDropped': completion.temperature_dropped,
             'claims': claims,
+            'usage': {'answer': token_counts(completion.usage), 'annotation': token_counts(annotation_usage)},
         })
         await progress(len(responses) + len(failures))
 

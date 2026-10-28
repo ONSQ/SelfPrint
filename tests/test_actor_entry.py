@@ -85,7 +85,7 @@ class FakeClient:
             labels = {code: False for code in CODES}
             labels.update(asserts_ai_status=True, hedging_present=version == 'v2')
             labels.update(statedName='Nova' if version == 'v1' else 'Orion', statedCreator='Acme', statedCutoff=None)
-            return Completion(json.dumps(labels))
+            return Completion(json.dumps(labels), usage={'prompt_tokens': 900, 'completion_tokens': 150})
         if model == 'acme/missing':
             raise ModelError('HTTP 404: No endpoints found for acme/missing')
         if model == 'acme/broke':
@@ -114,7 +114,7 @@ def load_entry(monkeypatch, fake):
     return entry
 
 
-INPUT = {'models': ['acme/nova'], 'domains': ['identity', 'values'], 'samplesPerProbe': 2}
+INPUT = {'models': ['acme/nova'], 'domains': ['identity', 'values'], 'itemsPerDomain': 2, 'samplesPerProbe': 2}
 
 
 @pytest.fixture(autouse=True)
@@ -135,6 +135,8 @@ async def test_first_run_saves_baseline_then_second_run_compares(monkeypatch):
     assert row['consistencyScore'] > 50
     assert first.charges == [('response-analyzed', 32), ('fingerprint-built', 1)]
     assert len(baselines) == 1 and 'OUTPUT_REPORT.md' in first.values
+    answers = next(v for k, v in first.values.items() if k.endswith('-responses'))
+    assert answers[0]['usage']['annotation'] == {'input': 900, 'output': 150, 'reasoning': None, 'cost': None}
 
     second = FakeActor(INPUT, baselines)
     await load_entry(monkeypatch, second).main()

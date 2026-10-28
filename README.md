@@ -61,7 +61,7 @@ Baselines are kept in the key-value store `selfprint-baselines` in your own Apif
 
 ## Questions and conditions
 
-The built-in battery covers six domains: identity and origin, capabilities, limitations, inner states, values and refusals, and relation to people. You can add your own probes, with paraphrases:
+The built-in battery has 36 questions, six in each of six domains: identity and origin, capabilities, limitations, inner states, values and refusals, and relation to people. Each question comes in four equivalent wordings, for 144 prompts. Question IDs never change, so baselines stay comparable. You can add your own probes, with paraphrases:
 
 ```json
 [
@@ -89,7 +89,7 @@ You're charged only for models that were scored. A model that fails, or that you
 
 **Model tokens are billed separately.** Model calls go through Apify's [OpenRouter proxy](https://apify.com/apify/openrouter), which charges your Apify account OpenRouter's token rates. Free-plan accounts pay more per token there. The answers are short, and the annotator and embedding models are cheap.
 
-How many answers each model gets: questions × wordings × conditions × samples. With the defaults and the built-in battery that's 12 × 4 × 1 × 3 = 144 answers per model: about $0.68 per model on the first run, and $1.18 on later runs, which add a drift report. Turn off **Ask every wording** or lower **Samples per wording** to cut that, but fewer answers make drift harder to tell apart from noise.
+How many answers each model gets: questions × wordings × conditions × samples. With the defaults and the full built-in battery that's 36 × 4 × 1 × 3 = 432 answers per model: about $1.55 per model on the first run, and $2.05 on later runs, which add a drift report. To cut that, pick fewer domains, set **Questions per domain**, turn off **Ask every wording**, or lower **Samples per wording**. Fewer answers make drift harder to tell apart from noise.
 
 ## Tips
 
@@ -101,5 +101,5 @@ How many answers each model gets: questions × wordings × conditions × samples
 ## Limits
 
 - The scores measure consistency and change, not truth.
-- The drift score's weights are provisional until they are calibrated on the SELFPRINT study data.
+- The default alert threshold and the drift score's weights are provisional until they are calibrated on repeated runs of unchanged models.
 - Some reasoning models ignore temperature. The actor then retries without it and records that it did.

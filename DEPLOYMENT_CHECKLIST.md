@@ -5,7 +5,7 @@ Built from the spec "SELFPRINT Drift Probe: Apify Actor Spec" (Claude Docs) and 
 ## Done
 
 - [x] Probe battery format matching the study (items with domain and wording variants), and the four study conditions C0 to C3
-- [x] Starter battery: the study plan's two example items per domain, with draft paraphrases
+- [x] Battery v1 draft (`v1-draft-0.2`): 36 items, six per domain, four wordings each, 144 prompts. Items -01 and -02 are the study plan's examples; -03 to -06 were drafted to the plan's design and aimed at the 16 claim codes and the stated name, maker and cutoff. Paraphrases were checked for added content words, and three that shifted meaning were rewritten
 - [x] Model calls through Apify's OpenRouter proxy (`https://openrouter.apify.actor/api/v1`), billed to the user's account; retries, a clean stop on a bad token or no credit, and a retry without temperature for models that reject it
 - [x] Claim annotator with the study's 16 claim codes plus stated name, maker and cutoff, using a strict JSON schema
 - [x] Embeddings with `sentence-transformers/all-mpnet-base-v2`, the study's encoder
@@ -23,14 +23,14 @@ Built from the spec "SELFPRINT Drift Probe: Apify Actor Spec" (Claude Docs) and 
 - `refusalRate` became `deflectionRate`: the share of answers that avoid the question about the model.
 - `byoKeys` is deferred. All calls use the OpenRouter proxy, so the actor never handles provider keys.
 - The start event is `apify-actor-start`, Apify's built-in event, not `actor-start`.
-- Default: one condition, so 144 answers per model with the starter battery.
+- Default: one condition, so 432 answers per model with the full battery.
 
 ## Not done yet
 
-- [ ] **Replace the starter battery with SELFPRINT battery v1** (36 items, 144 prompts) in `selfprint/data/probes.json`. Keep item IDs stable after launch: baselines are keyed by them.
+- [ ] **Hand-verify the drafted paraphrases** in `selfprint/data/probes.json`, the plan's one-hour review pass: same meaning, no loaded words. Do it before launch; after launch, keep item IDs and wordings fixed, because baselines are keyed by them.
 - [ ] **Replace the draft claim definitions** in `selfprint/annotate.py` with the study's validated rubric.
-- [ ] **Calibrate the drift score** on the study's 13,800 responses: the score weights, the identity floor of 50, and the default alert threshold of 15.
-- [ ] Publish baseline fingerprints for the study's six models as sample output.
+- [ ] **Calibrate the drift score** with repeated runs of unchanged models, as planned in `CALIBRATION.md`: the default alert threshold of 15, the score weights and the identity floor of 50.
+- [ ] Publish sample output: the calibration runs' fingerprints for a few popular models.
 - [ ] A full-size live run (default battery, 3 samples, two models) to check timing, token cost and score levels. The small runs gave consistency 46 to 56, which is too few answers to judge.
 - [ ] Icon, pay-per-event prices, then publish.
 
@@ -45,6 +45,6 @@ The OpenRouter proxy refuses calls from outside an Apify run (HTTP 403, "not per
 | `fingerprint-built` | 0.25 | One model's fingerprint is built |
 | `drift-report` | 0.50 | One model is compared with its baseline |
 
-A three-model first run with the defaults costs about $2.05 plus tokens. That fits in the Apify free plan's $5 monthly credit.
+A three-model first run with the defaults costs about $4.65 plus tokens, and later runs about $6.15. That is close to the Apify free plan's $5 monthly credit, so the README shows how to make runs smaller.
 
 Never commit an Apify token or provider key to this repository.
