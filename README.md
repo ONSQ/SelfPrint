@@ -2,6 +2,8 @@
 
 Find out when a language model quietly changes.
 
+> **Status: proof of concept.** This repository is the proof of concept for SELFPRINT. The full SELFPRINT system is not in production. The actor has run live on Apify only in small test runs, and the drift score is not yet calibrated (see `CALIBRATION.md`).
+
 Providers update models behind the same name, and even pinned versions can be served differently over time. SELFPRINT Drift Probe asks each model the same questions about itself, in several equivalent wordings, and measures two things:
 
 - **Consistency:** do equivalent wordings get equivalent answers, and do the answers make the same claims?
